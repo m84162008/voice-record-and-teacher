@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه تمرین و ارزیابی گفتار (نسخه آنلاین دوپنله)</title>
+
+    <!-- فونت فارسی وزیرمتن از گوگل فونت -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- تیلویند CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Tahoma', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        @keyframes recordPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.65; }
+        }
+        .animate-record-pulse {
+            animation: recordPulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-emerald-50/30">
+
+    <!-- کانتینر پیام‌های اعلان (Toast) -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- صفحه بارگذاری اولیه -->
+    <div id="global-loader" class="fixed inset-0 z-50 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+        <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+        <p class="text-sm font-semibold text-slate-600">در حال اتصال به سرور...</p>
+    </div>
+
+    <!-- ========================================== -->
+    <!--     ۱. صفحه دروازه ورود (Gateway Screen)    -->
+    <!-- ========================================== -->
+    <section id="view-gateway" class="hidden flex-1 flex flex-col items-center justify-center px-4 py-10">
+        <div class="max-w-4xl w-full space-y-8">
+            <!-- هدر دروازه -->
+            <div class="text-center space-y-3">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800">سامانه تمرین و ارزیابی گفتار</h1>
+                <p class="text-sm sm:text-base text-slate-500 max-w-xl mx-auto">
+                    پنل مورد نظر خود را انتخاب کنید یا لینک مستقیم هر پنل را کپی کرده و در دو تب یا دو دستگاه جداگانه باز کنید.
+                </p>
+            </div>
+
+            <!-- دو کارت مجزای دانش‌آموز و مربی -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- کارت پنل دانش‌آموز -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-indigo-100 shadow-lg shadow-indigo-100/50 flex flex-col justify-between space-y-6 hover:border-indigo-300 transition-all">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-800 mb-2">پنل دانش‌آموز</h2>
+                            <p class="text-sm text-slate-500 leading-relaxed">
+                                مشاهده جملات تمرینی، شنیدن تلفظ نمونه، ضبط صدا با میکروفون، ارسال آنلاین برای مربی و دریافت نمره و بازخورد لحظه‌ای.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <button onclick="navigateTo('#student')" class="w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                            <span>ورود به پنل دانش‌آموز</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
+                        <button onclick="copyDirectLink('#student')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition-all flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>کپی لینک مستقیم دانش‌آموز (#student)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- کارت پنل مربی -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-100 shadow-lg shadow-emerald-100/50 flex flex-col justify-between space-y-6 hover:border-emerald-300 transition-all">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-800 mb-2">پنل مربی</h2>
+                            <p class="text-sm text-slate-500 leading-relaxed">
+                                دریافت آنی فایل‌های صوتی دانش‌آموزان، گوش دادن و دانلود، ثبت نمره (۱ تا ۱۰) و یادداشت اصلاحی، و مدیریت جملات تمرینی.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <button onclick="navigateTo('#teacher')" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                            <span>ورود به پنل مربی</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
+                        <button onclick="copyDirectLink('#teacher')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition-all flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>کپی لینک مستقیم مربی (#teacher)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!--         ۲. پنل اختصاصی دانش‌آموز            -->
+    <!-- ========================================== -->
+    <div id="view-student" class="hidden flex-1 flex flex-col">
+        <!-- هدر پنل دانش‌آموز (بدون هیچ دسترسی به پنل مربی) -->
+        <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+            <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-800">پنل تمرین دانش‌آموز</h1>
+                        <p class="text-[11px] text-indigo-600 font-medium flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                            متصل به سرور آنلاین
+                        </p>
+                    </div>
+                </div>
+
+                <button onclick="navigateTo('')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-all">
+                    خروج / تغییر پنل
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+            <!-- کارت نام دانش‌آموز -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <div class="w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold border border-indigo-100 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <label for="student-name-input" class="block text-xs font-medium text-slate-500 mb-1">نام و نام خانوادگی شما</label>
+                        <input type="text" id="student-name-input" onchange="saveStudentName()" placeholder="نام خود را وارد کنید (مثلاً: علی رضایی)" class="w-full sm:w-72 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
+                    </div>
+                </div>
+                <span class="text-xs text-slate-500 bg-indigo-50/60 px-3.5 py-2 rounded-xl border border-indigo-100/80">
+                    حداکثر زمان هر ضبط: ۳۰ ثانیه
+                </span>
+            </div>
+
+            <!-- کارت انتخاب و نمایش جمله تمرینی -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-indigo-500 rounded-full"></span>
+                        انتخاب جمله تمرینی
+                    </h2>
+                    <span class="text-xs text-slate-400">به‌روزرسانی خودکار از پنل مربی</span>
+                </div>
+
+                <div id="student-sentences-list" class="flex flex-wrap gap-2">
+                    <!-- جملات از سرور لود می‌شوند -->
+                </div>
+
+                <div class="bg-gradient-to-br from-indigo-50/80 via-white to-blue-50/50 border border-indigo-100 rounded-2xl p-5 sm:p-6 text-center space-y-3">
+                    <div id="active-sentence-lang" class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-indigo-100 text-xs font-semibold text-indigo-600 shadow-sm">
+                        زبان: انگلیسی
+                    </div>
+                    <p id="active-sentence-text" class="text-2xl sm:text-3xl font-extrabold text-slate-800 py-2 leading-relaxed" dir="ltr">
+                        I am very powerful.
+                    </p>
+                    <p id="active-sentence-hint" class="text-sm text-slate-600 font-medium"></p>
+
+                    <div class="pt-2">
+                        <button onclick="playReferenceAudio()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-sm shadow-sm transition-all active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                            </svg>
+                            <span>شنیدن تلفظ نمونه</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- کارت ضبط صدا -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-blue-500 rounded-full"></span>
+                        ضبط صدا و ارسال به مربی
+                    </h2>
+                    <div id="recording-status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-sm font-mono font-bold">
+                        <span id="recording-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span id="recording-timer">00:00 / 00:30</span>
+                    </div>
+                </div>
+
+                <!-- پیام خطای میکروفون -->
+                <div id="mic-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-4 text-sm flex items-start gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <span id="mic-error-text"></span>
+                </div>
+
+                <!-- بوم نمایش موج صوتی -->
+                <div class="w-full h-28 bg-slate-900 rounded-2xl overflow-hidden relative flex items-center justify-center border border-slate-800">
+                    <canvas id="waveform-canvas" class="w-full h-full block"></canvas>
+                    <div id="waveform-placeholder" class="absolute inset-0 flex items-center justify-center text-slate-400 text-sm pointer-events-none px-4 text-center">
+                        برای شروع ضبط، روی دکمه «شروع ضبط» کلیک کنید
+                    </div>
+                </div>
+
+                <!-- دکمه‌های ضبط -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="btn-start-record" onclick="startRecording()" class="flex items-center gap-2.5 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-200 transition-all active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                        </svg>
+                        <span>شروع ضبط</span>
+                    </button>
+
+                    <button id="btn-stop-record" onclick="stopRecording()" class="hidden flex items-center gap-2.5 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow-md shadow-rose-200 transition-all active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="6" width="12" height="12" rx="2" />
+                        </svg>
+                        <span>توقف ضبط</span>
+                    </button>
+                </div>
+
+                <!-- پیش‌نمایش و ارسال -->
+                <div id="recording-preview-area" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold text-slate-700">پیش‌نمایش صدای ضبط‌شده:</span>
+                        <span id="preview-duration" class="text-xs font-mono text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200"></span>
+                    </div>
+                    <audio id="preview-audio-player" controls class="w-full h-11"></audio>
+                    <div class="flex flex-col sm:flex-row items-center justify-end gap-3">
+                        <button onclick="resetRecorder()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition-all">
+                            ضبط مجدد
+                        </button>
+                        <button id="btn-submit-recording" onclick="submitRecording()" class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition-all active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                            </svg>
+                            <span>ارسال برای مربی</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تمرین‌های ارسالی من -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold text-slate-800">تمرین‌های ارسالی من</h2>
+                    <span id="student-submissions-count" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">0 مورد</span>
+                </div>
+                <div id="student-submissions-list" class="space-y-4"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!--           ۳. پنل اختصاصی مربی              -->
+    <!-- ========================================== -->
+    <div id="view-teacher" class="hidden flex-1 flex flex-col">
+        <!-- صفحه ورود با رمز عبور مربی (Passcode Gate) -->
+        <div id="teacher-passcode-gate" class="flex-1 flex items-center justify-center px-4 py-12">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-100 shadow-xl max-w-md w-full space-y-6 text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">ورود به پنل مربی</h2>
+                    <p class="text-xs text-slate-500 mt-1.5">برای دسترسی به تمرین‌های دانش‌آموزان رمز عبور را وارد کنید.</p>
+                </div>
+                <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+                    <input type="password" id="teacher-passcode-input" required placeholder="رمز عبور مربی..." class="w-full text-center tracking-widest text-lg font-bold px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
+                    <p class="text-[11px] text-emerald-700 bg-emerald-50 py-1.5 px-3 rounded-lg inline-block">
+                        راهنما (برای تست): رمز پیش‌فرض <strong>1234</strong> است
+                    </p>
+                    <div id="passcode-error" class="hidden text-xs font-semibold text-rose-600">رمز عبور اشتباه است!</div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-200 transition-all">
+                        ورود به داشبورد مربی
+                    </button>
+                </form>
+                <button onclick="navigateTo('')" class="text-xs text-slate-400 hover:text-slate-600 font-medium">
+                    بازگشت به صفحه انتخاب پنل
+                </button>
+            </div>
+        </div>
+
+        <!-- داشبورد اصلی مربی (پس از ورود) -->
+        <div id="teacher-dashboard-content" class="hidden flex-1 flex flex-col">
+            <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+                <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-200 shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-base sm:text-lg font-extrabold text-slate-800">پنل مدیریت و ارزیابی مربی</h1>
+                            <p class="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span>
+                                دریافت آنی تمرین‌ها فعال است
+                            </p>
+                        </div>
+                    </div>
+
+                    <button onclick="logoutTeacher()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold transition-all">
+                        خروج از پنل مربی
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+                <!-- کارت‌های آمار -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 mb-1">کل ارسال‌ها</p>
+                            <p id="stat-total" class="text-2xl font-extrabold text-slate-800">0</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold">کل</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 mb-1">در انتظار بررسی</p>
+                            <p id="stat-pending" class="text-2xl font-extrabold text-amber-600">0</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">⏳</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 mb-1">بررسی شده</p>
+                            <p id="stat-reviewed" class="text-2xl font-extrabold text-emerald-600">0</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">✓</div>
+                    </div>
+                </div>
+
+                <!-- بخش مدیریت جملات تمرینی -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        مدیریت جملات تمرینی
+                    </h2>
+                    <form onsubmit="handleAddSentence(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-5">
+                            <input type="text" id="new-sentence-text" required placeholder="متن جمله جدید (مثلاً: Believe in yourself.)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <input type="text" id="new-sentence-hint" placeholder="معنی فارسی (اختیاری)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                        </div>
+                        <div class="sm:col-span-3 flex gap-2">
+                            <select id="new-sentence-lang" class="flex-1 px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none">
+                                <option value="en-US">انگلیسی</option>
+                                <option value="ar-SA">عربی</option>
+                                <option value="fa-IR">فارسی</option>
+                            </select>
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 transition-all">
+                                افزودن
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- لیست جملات فعلی با قابلیت حذف -->
+                    <div id="teacher-sentences-list" class="flex flex-wrap gap-2 pt-2 border-t border-slate-100"></div>
+                </div>
+
+                <!-- صندوق تمرین‌های ارسالی -->
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h2 class="text-lg font-bold text-slate-800">صندوق تمرین‌های دانش‌آموزان</h2>
+                        <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 self-start">
+                            <button onclick="setTeacherFilter('all')" id="filter-all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">همه</button>
+                            <button onclick="setTeacherFilter('pending')" id="filter-pending" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">در انتظار بررسی</button>
+                            <button onclick="setTeacherFilter('reviewed')" id="filter-reviewed" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">بررسی شده</button>
+                        </div>
+                    </div>
+
+                    <div id="teacher-submissions-list" class="space-y-4"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!--      منطق Firebase و برنامه (Module)       -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // متغیرهای سراسری محیط
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'speech-practice-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, auth, db;
+        let currentUser = null;
+        let isTeacherAuthenticated = false;
+        const TEACHER_PASSCODE = '1234';
+        const MAX_RECORD_SECONDS = 30;
+
+        // جملات پیش‌فرض اولیه
+        const DEFAULT_SENTENCES = [
+            { text: 'I am very powerful.', hint: 'من بسیار قدرتمند هستم.', lang: 'en-US' },
+            { text: 'Success starts with self-confidence.', hint: 'موفقیت با اعتمادبه‌نفس آغاز می‌شود.', lang: 'en-US' },
+            { text: 'في يوم من الأيام خرج سعدون من بيته', hint: 'روزی از روزها سعدون از خانه‌اش خارج شد.', lang: 'ar-SA' }
+        ];
+
+        // وضعیت برنامه
+        const state = {
+            sentences: [],
+            selectedSentenceId: null,
+            submissions: [],
+            teacherFilter: 'all',
+            studentName: '',
+            confirmDeleteId: null,
+            // وضعیت ضبط صدا
+            isRecording: false,
+            mediaRecorder: null,
+            audioChunks: [],
+            recordedDataUrl: null,
+            recordedDurationStr: '00:00',
+            timerInterval: null,
+            recordingSeconds: 0,
+            audioContext: null,
+            analyser: null,
+            animationFrameId: null,
+            mediaStream: null
+        };
+
+        // ==========================================
+        // راه‌اندازی Firebase و احراز هویت
+        // ==========================================
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                showToast('پیکربندی سرور یافت نشد.', 'error');
+                document.getElementById('global-loader').classList.add('hidden');
+                handleRoute();
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) return;
+                    currentUser = user;
+                    await loadStudentProfile();
+                    subscribeToData();
+                    document.getElementById('global-loader').classList.add('hidden');
+                    handleRoute();
+                });
+            } catch (err) {
+                console.error('Auth/Init Error:', err);
+                showToast('خطا در اتصال به سرور.', 'error');
+                document.getElementById('global-loader').classList.add('hidden');
+                handleRoute();
+            }
+        }
+
+        // بارگذاری نام دانش‌آموز از پروفایل خصوصی کاربر
+        async function loadStudentProfile() {
+            if (!currentUser || !db) return;
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings');
+                const snap = await getDoc(profileRef);
+                if (snap.exists() && snap.data().studentName) {
+                    state.studentName = snap.data().studentName;
+                    document.getElementById('student-name-input').value = state.studentName;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function saveStudentName() {
+            const val = document.getElementById('student-name-input').value.trim();
+            state.studentName = val;
+            renderStudentSubmissions();
+            if (!currentUser || !db) return;
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings');
+                await setDoc(profileRef, { studentName: val }, { merge: true });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // ==========================================
+        // اشتراک زنده (Real-time) به کالکشن‌های عمومی
+        // ==========================================
+        let hasSeededSentences = false;
+
+        function subscribeToData() {
+            if (!currentUser || !db) return;
+
+            // ۱. گوش دادن به جملات تمرینی
+            const sentencesCol = collection(db, 'artifacts', appId, 'public', 'data', 'sentences');
+            onSnapshot(sentencesCol, async (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+                if (list.length === 0 && !hasSeededSentences) {
+                    hasSeededSentences = true;
+                    for (let i = 0; i < DEFAULT_SENTENCES.length; i++) {
+                        await addDoc(sentencesCol, { ...DEFAULT_SENTENCES[i], createdAt: Date.now() + i });
+                    }
+                    return;
+                }
+
+                state.sentences = list;
+                if (!state.selectedSentenceId || !list.some(s => s.id === state.selectedSentenceId)) {
+                    state.selectedSentenceId = list[0]?.id || null;
+                }
+                renderStudentSentences();
+                renderTeacherSentences();
+            }, (error) => {
+                console.error('Sentences snapshot error:', error);
+            });
+
+            // ۲. گوش دادن به تمرین‌های ارسالی
+            const submissionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+            onSnapshot(submissionsCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                // مرتب‌سازی در جاوااسکریپت (جدیدترین بالا)
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                state.submissions = list;
+
+                renderStudentSubmissions();
+                renderTeacherDashboard();
+            }, (error) => {
+                console.error('Submissions snapshot error:', error);
+            });
+        }
+
+        // ==========================================
+        // مسیریابی با Hash (#student | #teacher | '')
+        // ==========================================
+        function handleRoute() {
+            const hash = window.location.hash;
+            const vGateway = document.getElementById('view-gateway');
+            const vStudent = document.getElementById('view-student');
+            const vTeacher = document.getElementById('view-teacher');
+
+            vGateway.classList.add('hidden');
+            vStudent.classList.add('hidden');
+            vTeacher.classList.add('hidden');
+
+            if (hash === '#student') {
+                vStudent.classList.remove('hidden');
+                resizeWaveformCanvas();
+            } else if (hash === '#teacher') {
+                vTeacher.classList.remove('hidden');
+                updateTeacherGateUI();
+            } else {
+                vGateway.classList.remove('hidden');
+            }
+        }
+
+        function navigateTo(hash) {
+            if (state.isRecording) stopRecording();
+            window.location.hash = hash;
+        }
+
+        function copyDirectLink(hash) {
+            const baseUrl = window.location.href.split('#')[0];
+            const fullUrl = baseUrl + hash;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = fullUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('لینک مستقیم با موفقیت کپی شد!', 'success');
+            } catch (e) {
+                showToast('خطا در کپی لینک.', 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // ==========================================
+        // ورود و خروج پنل مربی
+        // ==========================================
+        function updateTeacherGateUI() {
+            const gate = document.getElementById('teacher-passcode-gate');
+            const dash = document.getElementById('teacher-dashboard-content');
+            if (isTeacherAuthenticated) {
+                gate.classList.add('hidden');
+                dash.classList.remove('hidden');
+                renderTeacherDashboard();
+            } else {
+                gate.classList.remove('hidden');
+                dash.classList.add('hidden');
+            }
+        }
+
+        function handleTeacherLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('teacher-passcode-input');
+            const err = document.getElementById('passcode-error');
+            if (input.value.trim() === TEACHER_PASSCODE) {
+                isTeacherAuthenticated = true;
+                input.value = '';
+                err.classList.add('hidden');
+                updateTeacherGateUI();
+                showToast('خوش آمدید! وارد پنل مربی شدید.', 'success');
+            } else {
+                err.classList.remove('hidden');
+            }
+        }
+
+        function logoutTeacher() {
+            isTeacherAuthenticated = false;
+            navigateTo('');
+        }
+
+        // ==========================================
+        // پنل دانش‌آموز: جملات و تلفظ نمونه
+        // ==========================================
+        function getLangLabel(code) {
+            if (code === 'en-US') return 'انگلیسی';
+            if (code === 'ar-SA') return 'عربی';
+            if (code === 'fa-IR') return 'فارسی';
+            return code || 'انگلیسی';
+        }
+
+        function renderStudentSentences() {
+            const container = document.getElementById('student-sentences-list');
+            container.innerHTML = '';
+
+            state.sentences.forEach(s => {
+                const isSelected = s.id === state.selectedSentenceId;
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    state.selectedSentenceId = s.id;
+                    renderStudentSentences();
+                };
+                btn.className = isSelected
+                    ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all'
+                    : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all';
+                btn.textContent = s.text.length > 35 ? s.text.substring(0, 35) + '...' : s.text;
+                container.appendChild(btn);
+            });
+
+            const active = state.sentences.find(s => s.id === state.selectedSentenceId) || state.sentences[0];
+            if (active) {
+                const textEl = document.getElementById('active-sentence-text');
+                textEl.textContent = active.text;
+                textEl.dir = active.lang === 'en-US' ? 'ltr' : 'rtl';
+                document.getElementById('active-sentence-lang').textContent = `زبان: ${getLangLabel(active.lang)}`;
+                document.getElementById('active-sentence-hint').textContent = active.hint ? `معنی: ${active.hint}` : '';
+            }
+        }
+
+        function playReferenceAudio() {
+            const active = state.sentences.find(s => s.id === state.selectedSentenceId);
+            if (!active) return;
+            if (!('speechSynthesis' in window)) {
+                showToast('مرورگر شما از پخش صوتی متن پشتیبانی نمی‌کند.', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(active.text);
+            u.lang = active.lang || 'en-US';
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+
+        // ==========================================
+        // ضبط صدا (با بیت‌ریت بهینه و محدودیت ۳۰ ثانیه)
+        // ==========================================
+        function resizeWaveformCanvas() {
+            const canvas = document.getElementById('waveform-canvas');
+            if (!canvas || !canvas.parentElement) return;
+            canvas.width = canvas.parentElement.clientWidth || 600;
+            canvas.height = canvas.parentElement.clientHeight || 112;
+            if (!state.isRecording) drawIdleWaveform();
+        }
+
+        function drawIdleWaveform() {
+            const canvas = document.getElementById('waveform-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(99, 102, 241, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.moveTo(0, canvas.height / 2);
+            ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+        }
+
+        function drawLiveWaveform() {
+            if (!state.isRecording || !state.analyser) return;
+            const canvas = document.getElementById('waveform-canvas');
+            const ctx = canvas.getContext('2d');
+            const bufferLength = state.analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            state.animationFrameId = requestAnimationFrame(drawLiveWaveform);
+            state.analyser.getByteTimeDomainData(dataArray);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#6366f1';
+            ctx.beginPath();
+            const sliceWidth = canvas.width / bufferLength;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = (v * canvas.height) / 2;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+                x += sliceWidth;
+            }
+            ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+        }
+
+        function formatSec(sec) {
+            return `00:${String(sec).padStart(2, '0')}`;
+        }
+
+        async function startRecording() {
+            const errBox = document.getElementById('mic-error-box');
+            const errText = document.getElementById('mic-error-text');
+            errBox.classList.add('hidden');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                errText.textContent = 'مرورگر شما از ضبط صدا پشتیبانی نمی‌کند یا صفحه روی HTTPS نیست.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                state.mediaStream = stream;
+                state.audioChunks = [];
+                state.recordedDataUrl = null;
+
+                // تنظیم بیت‌ریت ۲۴ کیلوبیت برای حجم کم و ذخیره مطمئن در سرور
+                const options = { audioBitsPerSecond: 24000 };
+                if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+                    options.mimeType = 'audio/webm;codecs=opus';
+                } else if (MediaRecorder.isTypeSupported('audio/webm')) {
+                    options.mimeType = 'audio/webm';
+                }
+
+                try {
+                    state.mediaRecorder = new MediaRecorder(stream, options);
+                } catch {
+                    state.mediaRecorder = new MediaRecorder(stream);
+                }
+
+                state.mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) state.audioChunks.push(e.data);
+                };
+
+                state.mediaRecorder.onstop = async () => {
+                    const blob = new Blob(state.audioChunks, { type: state.mediaRecorder.mimeType || 'audio/webm' });
+                    state.recordedDataUrl = await blobToBase64(blob);
+                    document.getElementById('preview-audio-player').src = state.recordedDataUrl;
+                    document.getElementById('preview-duration').textContent = `مدت: ${state.recordedDurationStr}`;
+                    document.getElementById('recording-preview-area').classList.remove('hidden');
+                };
+
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                state.audioContext = new AudioCtx();
+                const src = state.audioContext.createMediaStreamSource(stream);
+                state.analyser = state.audioContext.createAnalyser();
+                state.analyser.fftSize = 1024;
+                src.connect(state.analyser);
+
+                state.mediaRecorder.start();
+                state.isRecording = true;
+                state.recordingSeconds = 0;
+                state.recordedDurationStr = '00:00';
+
+                document.getElementById('recording-preview-area').classList.add('hidden');
+                document.getElementById('waveform-placeholder').classList.add('hidden');
+                document.getElementById('btn-start-record').classList.add('hidden');
+                document.getElementById('btn-stop-record').classList.remove('hidden');
+                document.getElementById('recording-dot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-record-pulse';
+                document.getElementById('recording-status-badge').className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-sm font-mono font-bold';
+                document.getElementById('recording-timer').textContent = '00:00 / 00:30';
+
+                state.timerInterval = setInterval(() => {
+                    state.recordingSeconds++;
+                    state.recordedDurationStr = formatSec(state.recordingSeconds);
+                    document.getElementById('recording-timer').textContent = `${state.recordedDurationStr} / 00:30`;
+                    if (state.recordingSeconds >= MAX_RECORD_SECONDS) {
+                        stopRecording();
+                        showToast('زمان ضبط به حداکثر ۳۰ ثانیه رسید.', 'info');
+                    }
+                }, 1000);
+
+                drawLiveWaveform();
+            } catch (err) {
+                errText.textContent = err.name === 'NotAllowedError'
+                    ? 'دسترسی به میکروفون رد شد. لطفاً از تنظیمات مرورگر اجازه میکروفون را فعال کنید.'
+                    : 'خطا در دسترسی به میکروفون.';
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function stopRecording() {
+            if (!state.isRecording) return;
+            state.isRecording = false;
+            clearInterval(state.timerInterval);
+            cancelAnimationFrame(state.animationFrameId);
+
+            if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
+            if (state.mediaStream) state.mediaStream.getTracks().forEach(t => t.stop());
+            if (state.audioContext) state.audioContext.close().catch(() => {});
+
+            document.getElementById('btn-stop-record').classList.add('hidden');
+            document.getElementById('btn-start-record').classList.remove('hidden');
+            document.getElementById('recording-dot').className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+            document.getElementById('recording-status-badge').className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-sm font-mono font-bold';
+            drawIdleWaveform();
+        }
+
+        function resetRecorder() {
+            state.recordedDataUrl = null;
+            document.getElementById('recording-timer').textContent = '00:00 / 00:30';
+            document.getElementById('recording-preview-area').classList.add('hidden');
+            document.getElementById('waveform-placeholder').classList.remove('hidden');
+            document.getElementById('preview-audio-player').src = '';
+            drawIdleWaveform();
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        // ==========================================
+        // ارسال تمرین به Firestore
+        // ==========================================
+        async function submitRecording() {
+            if (!currentUser || !db) return showToast('اتصال به سرور برقرار نیست.', 'error');
+            if (!state.recordedDataUrl) return showToast('ابتدا صدای خود را ضبط کنید.', 'warning');
+
+            const nameVal = document.getElementById('student-name-input').value.trim() || 'دانش‌آموز مهمان';
+            state.studentName = nameVal;
+            const active = state.sentences.find(s => s.id === state.selectedSentenceId) || state.sentences[0];
+
+            const btn = document.getElementById('btn-submit-recording');
+            btn.disabled = true;
+            btn.textContent = 'در حال ارسال...';
+
+            try {
+                const submissionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+                await addDoc(submissionsCol, {
+                    studentName: nameVal,
+                    studentUid: currentUser.uid,
+                    sentence: active ? active.text : 'تمرین آزاد',
+                    sentenceLang: active ? active.lang : 'en-US',
+                    audioData: state.recordedDataUrl,
+                    duration: state.recordedDurationStr,
+                    createdAt: Date.now(),
+                    status: 'pending',
+                    score: null,
+                    feedback: ''
+                });
+
+                resetRecorder();
+                showToast('تمرین با موفقیت ارسال شد و در پنل مربی نمایش داده می‌شود!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('خطا در ارسال فایل صوتی. لطفاً دوباره تلاش کنید.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>ارسال برای مربی</span>`;
+            }
+        }
+
+        // ==========================================
+        // رندر لیست ارسال‌های دانش‌آموز
+        // ==========================================
+        function renderStudentSubmissions() {
+            const container = document.getElementById('student-submissions-list');
+            const countEl = document.getElementById('student-submissions-count');
+            if (!container) return;
+
+            const mySubs = state.submissions.filter(s =>
+                (currentUser && s.studentUid === currentUser.uid) ||
+                (state.studentName && s.studentName === state.studentName)
+            );
+
+            countEl.textContent = `${mySubs.length} مورد`;
+
+            if (mySubs.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-dashed border-slate-300 text-center text-slate-500 text-sm">هنوز تمرینی ارسال نکرده‌اید.</div>`;
+                return;
+            }
+
+            container.innerHTML = mySubs.map(sub => {
+                const isReviewed = sub.status === 'reviewed';
+                const badge = isReviewed
+                    ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ بررسی شده</span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ در انتظار بررسی</span>`;
+
+                const feedbackBox = isReviewed ? `
+                    <div class="mt-3 bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-800">بازخورد مربی:</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">نمره: ${sub.score} از ۱۰</span>
+                        </div>
+                        <p class="text-sm text-slate-700">${escapeHtml(sub.feedback || 'بدون یادداشت اضافی.')}</p>
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-slate-500">${formatPersianDate(sub.createdAt)}</span>
+                            ${badge}
+                        </div>
+                        <p class="text-sm font-bold text-slate-800 bg-slate-50 px-3.5 py-2 rounded-xl" dir="${sub.sentenceLang === 'en-US' ? 'ltr' : 'rtl'}">${escapeHtml(sub.sentence)}</p>
+                        <audio controls src="${sub.audioData}" class="w-full h-10"></audio>
+                        ${feedbackBox}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // پنل مربی: مدیریت جملات و ارزیابی
+        // ==========================================
+        function renderTeacherSentences() {
+            const container = document.getElementById('teacher-sentences-list');
+            if (!container) return;
+            container.innerHTML = state.sentences.map(s => `
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
+                    <span dir="${s.lang === 'en-US' ? 'ltr' : 'rtl'}">${escapeHtml(s.text)}</span>
+                    <button onclick="deleteSentence('${s.id}')" title="حذف جمله" class="text-slate-400 hover:text-rose-600 font-bold px-1">×</button>
+                </div>
+            `).join('');
+        }
+
+        async function handleAddSentence(e) {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const textEl = document.getElementById('new-sentence-text');
+            const hintEl = document.getElementById('new-sentence-hint');
+            const langEl = document.getElementById('new-sentence-lang');
+
+            try {
+                const sentencesCol = collection(db, 'artifacts', appId, 'public', 'data', 'sentences');
+                await addDoc(sentencesCol, {
+                    text: textEl.value.trim(),
+                    hint: hintEl.value.trim(),
+                    lang: langEl.value,
+                    createdAt: Date.now()
+                });
+                textEl.value = '';
+                hintEl.value = '';
+                showToast('جمله جدید اضافه شد و بلافاصله در پنل دانش‌آموز نمایش داده می‌شود.', 'success');
+            } catch (err) {
+                showToast('خطا در افزودن جمله.', 'error');
+            }
+        }
+
+        async function deleteSentence(id) {
+            if (!currentUser || !db) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sentences', id));
+                showToast('جمله حذف شد.', 'info');
+            } catch (err) {
+                showToast('خطا در حذف جمله.', 'error');
+            }
+        }
+
+        function setTeacherFilter(filter) {
+            state.teacherFilter = filter;
+            ['all', 'pending', 'reviewed'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                btn.className = f === filter
+                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
+                    : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+            });
+            renderTeacherDashboard();
+        }
+
+        function renderTeacherDashboard() {
+            const total = state.submissions.length;
+            const pending = state.submissions.filter(s => s.status === 'pending').length;
+            const reviewed = state.submissions.filter(s => s.status === 'reviewed').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-reviewed').textContent = reviewed;
+
+            const container = document.getElementById('teacher-submissions-list');
+            const filtered = state.submissions.filter(s => {
+                if (state.teacherFilter === 'pending') return s.status === 'pending';
+                if (state.teacherFilter === 'reviewed') return s.status === 'reviewed';
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-dashed border-slate-300 text-center text-slate-500 text-sm">تمرینی در این بخش وجود ندارد.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(sub => {
+                const isReviewed = sub.status === 'reviewed';
+                const badge = isReviewed
+                    ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ بررسی شده</span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ در انتظار بررسی</span>`;
+                const scoreVal = sub.score || 8;
+                const isConfirmingDel = state.confirmDeleteId === sub.id;
+
+                return `
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                                    ${escapeHtml((sub.studentName || 'د').charAt(0))}
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-800">${escapeHtml(sub.studentName)}</h3>
+                                    <p class="text-xs text-slate-400">${formatPersianDate(sub.createdAt)} • مدت: ${sub.duration || '00:00'}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${badge}
+                                ${isConfirmingDel
+                                    ? `<button onclick="confirmDeleteSubmission('${sub.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">تایید حذف؟</button>
+                                       <button onclick="cancelDeleteSubmission()" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs">لغو</button>`
+                                    : `<button onclick="requestDeleteSubmission('${sub.id}')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 text-xs font-semibold">حذف</button>`
+                                }
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 px-4 py-3 rounded-xl border border-slate-100">
+                            <p class="text-sm sm:text-base font-bold text-slate-800" dir="${sub.sentenceLang === 'en-US' ? 'ltr' : 'rtl'}">${escapeHtml(sub.sentence)}</p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center gap-3">
+                            <audio controls src="${sub.audioData}" class="w-full h-11"></audio>
+                            <a href="${sub.audioData}" download="student-${sub.id}.webm" class="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold text-center">
+                                دانلود صوت
+                            </a>
+                        </div>
+
+                        <form onsubmit="handleSaveFeedback(event, '${sub.id}')" class="bg-emerald-50/40 rounded-xl p-4 border border-emerald-100 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">امتیاز (۱ تا ۱۰):</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="range" id="score-range-${sub.id}" min="1" max="10" value="${scoreVal}" oninput="document.getElementById('score-val-${sub.id}').textContent = this.value" class="w-36 accent-emerald-600 cursor-pointer">
+                                    <span id="score-val-${sub.id}" class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center">${scoreVal}</span>
+                                </div>
+                            </div>
+                            <textarea id="feedback-text-${sub.id}" rows="2" placeholder="بازخورد و نکات اصلاحی..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">${escapeHtml(sub.feedback || '')}</textarea>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all">
+                                    ثبت نمره و بازخورد
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleSaveFeedback(e, id) {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const score = parseInt(document.getElementById(`score-range-${id}`).value, 10);
+            const feedback = document.getElementById(`feedback-text-${id}`).value.trim();
+
+            try {
+                const subRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', id);
+                await updateDoc(subRef, { score, feedback, status: 'reviewed' });
+                showToast('نمره و بازخورد ثبت شد و در پنل دانش‌آموز نمایش داده می‌شود.', 'success');
+            } catch (err) {
+                showToast('خطا در ثبت بازخورد.', 'error');
+            }
+        }
+
+        function requestDeleteSubmission(id) {
+            state.confirmDeleteId = id;
+            renderTeacherDashboard();
+        }
+
+        function cancelDeleteSubmission() {
+            state.confirmDeleteId = null;
+            renderTeacherDashboard();
+        }
+
+        async function confirmDeleteSubmission(id) {
+            if (!currentUser || !db) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', id));
+                state.confirmDeleteId = null;
+                showToast('تمرین حذف شد.', 'info');
+            } catch (err) {
+                showToast('خطا در حذف تمرین.', 'error');
+            }
+        }
+
+        // ==========================================
+        // توابع کمکی
+        // ==========================================
+        function formatPersianDate(ts) {
+            if (!ts) return '';
+            try {
+                return new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+            } catch {
+                return new Date(ts).toLocaleString();
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto transition-all duration-300`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        // اتصال توابع به window برای استفاده در رویدادهای HTML
+        window.navigateTo = navigateTo;
+        window.copyDirectLink = copyDirectLink;
+        window.handleTeacherLogin = handleTeacherLogin;
+        window.logoutTeacher = logoutTeacher;
+        window.saveStudentName = saveStudentName;
+        window.playReferenceAudio = playReferenceAudio;
+        window.startRecording = startRecording;
+        window.stopRecording = stopRecording;
+        window.resetRecorder = resetRecorder;
+        window.submitRecording = submitRecording;
+        window.handleAddSentence = handleAddSentence;
+        window.deleteSentence = deleteSentence;
+        window.setTeacherFilter = setTeacherFilter;
+        window.handleSaveFeedback = handleSaveFeedback;
+        window.requestDeleteSubmission = requestDeleteSubmission;
+        window.cancelDeleteSubmission = cancelDeleteSubmission;
+        window.confirmDeleteSubmission = confirmDeleteSubmission;
+
+        window.addEventListener('hashchange', handleRoute);
+        window.addEventListener('resize', resizeWaveformCanvas);
+        window.addEventListener('DOMContentLoaded', initFirebase);
+    </script>
+</body>
+</html>
